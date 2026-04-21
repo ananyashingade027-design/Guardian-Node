@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+
+  <head>
+    <meta charset="UTF-8">
+    <title>Untitled</title>
+    
+
+  </head>
+    
+  <body>
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GuardianNode | Defense Simulation</title>
+    <style>
+        body { background: #0a0a0a; color: #00ff41; font-family: 'Courier New', Courier, monospace; margin: 0; padding: 20px; }
+        .container { max-width: 1000px; margin: auto; border: 1px solid #333; padding: 20px; border-radius: 8px; background: #111; box-shadow: 0 0 20px rgba(0, 255, 65, 0.1); transition: 0.5s; }
+        .defended { border-color: #0088ff; box-shadow: 0 0 30px rgba(0, 136, 255, 0.3); }
+        h1 { text-align: center; color: #fff; text-transform: uppercase; letter-spacing: 2px; margin-bottom: 5px; }
+        .controls { display: flex; justify-content: center; gap: 15px; margin: 20px 0; flex-wrap: wrap; }
+        button { padding: 12px 20px; cursor: pointer; background: #222; color: #00ff41; border: 1px solid #00ff41; font-weight: bold; font-family: inherit; transition: 0.3s; }
+        button:hover { background: #00ff41; color: #000; }
+        #defBtn { border-color: #0088ff; color: #0088ff; }
+        #defBtn.active { background: #0088ff; color: #fff; box-shadow: 0 0 15px #0088ff; }
+        #terminal { height: 400px; overflow-y: auto; background: #000; padding: 15px; border: 1px solid #333; font-size: 13px; }
+        .packet-row { border-bottom: 1px solid #1a1a1a; padding: 8px 0; display: grid; grid-template-columns: 1.2fr 1.5fr 1.2fr 2fr 0.8fr; gap: 10px; transition: 0.3s; }
+        .vendor { color: #ff00ff; }
+        .ssid { color: #ffcc00; }
+        .mac { color: #00ccff; }
+        .masked { color: #0088ff !important; font-style: italic; opacity: 0.7; }
+        .header-row { font-weight: bold; border-bottom: 2px solid #00ff41; color: #00ff41; position: sticky; top: 0; background: #000; padding-bottom: 10px; }
+        .status-bar { text-align: center; margin-top: 15px; font-size: 12px; color: #888; }
+    </style>
+</head>
+<body>
+
+<div class="container" id="mainBox">
+    <h1>GuardianNode: Security Shield</h1>
+    <p style="text-align: center; color: #888;">Demonstrating Wi-Fi Privacy Leakage vs. Software-Defined Defense</p>
+    
+    <div class="controls">
+        <button id="startBtn" onclick="toggleSniffer()">START SCANNER</button>
+        <button id="defBtn" onclick="toggleDefense()">ACTIVATE GUARDIAN MODE</button>
+        <button onclick="clearTerminal()">WIPE LOGS</button>
+    </div>
+
+    <div id="terminal">
+        <div class="packet-row header-row">
+            <span>TIME</span>
+            <span>MAC ADDR</span>
+            <span>VENDOR</span>
+            <span>PROBED SSID</span>
+            <span>RSSI</span>
+        </div>
+        <div id="logContent"></div>
+    </div>
+    
+    <div class="status-bar" id="statusLine">System Status: Monitoring Airwaves...</div>
+</div>
+
+<script>
+    let sniffing = false;
+    let defenseActive = false;
+    let interval = null;
+    
+    const vendors = {"A4:5E:60": "Apple Inc.", "BC:8C:CD": "Samsung", "40:4E:36": "Google Pixel", "D0:22:BE": "OnePlus"};
+    const ssids = ["Mansi_Home", "College_Library", "Starbucks_Guest", "Airport_WiFi"];
+
+    function addLog() {
+        const logContent = document.getElementById('logContent');
+        const now = new Date().toLocaleTimeString([], { hour12: false });
+        
+        let prefix = Object.keys(vendors)[Math.floor(Math.random() * 4)];
+        let vendor = vendors[prefix];
+        let macSuffix = Math.random().toString(16).slice(2, 8).toUpperCase().match(/.{2}/g).join(':');
+        let fullMac = `${prefix}:${macSuffix}`;
+        let ssid = ssids[Math.floor(Math.random() * 4)];
+
+        // APPLY DEFENSE LOGIC
+        if (defenseActive) {
+            fullMac = "RANDOMIZED:" + Math.random().toString(16).slice(2,6).toUpperCase();
+            vendor = "UNKNOWN / HIDDEN";
+            ssid = "PROTECTED_BY_GUARDIAN";
+        }
+
+        const row = document.createElement('div');
+        row.className = 'packet-row';
+        row.innerHTML = `
+            <span>${now}</span>
+            <span class="mac ${defenseActive ? 'masked' : ''}">${fullMac}</span>
+            <span class="vendor ${defenseActive ? 'masked' : ''}">${vendor}</span>
+            <span class="ssid ${defenseActive ? 'masked' : ''}">${ssid}</span>
+            <span>-${Math.floor(Math.random()*40+40)} dBm</span>
+        `;
+
+        logContent.prepend(row);
+        if (logContent.children.length > 30) logContent.lastElementChild.remove();
+    }
+
+    function toggleSniffer() {
+        const btn = document.getElementById('startBtn');
+        if (!sniffing) {
+            sniffing = true; btn.innerText = "STOP SCANNER";
+            interval = setInterval(addLog, 1200);
+        } else {
+            sniffing = false; btn.innerText = "START SCANNER";
+            clearInterval(interval);
+        }
+    }
+
+    function toggleDefense() {
+        const btn = document.getElementById('defBtn');
+        const box = document.getElementById('mainBox');
+        const status = document.getElementById('statusLine');
+        defenseActive = !defenseActive;
+        
+        if (defenseActive) {
+            btn.innerText = "DEFENSE ACTIVE";
+            btn.classList.add('active');
+            box.classList.add('defended');
+            status.innerText = "SHIELD ACTIVE: Obfuscating Probe Requests...";
+            status.style.color = "#0088ff";
+        } else {
+            btn.innerText = "ACTIVATE GUARDIAN MODE";
+            btn.classList.remove('active');
+            box.classList.remove('defended');
+            status.innerText = "System Status: Monitoring Airwaves...";
+            status.style.color = "#888";
+        }
+    }
+
+    function clearTerminal() { document.getElementById('logContent').innerHTML = ""; }
+</script>
+</body>
+</html>
+    
+  </body>
+  
+</html>
